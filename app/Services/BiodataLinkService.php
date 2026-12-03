@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Models\LampiranBiodata;
+use App\Models\LampiranType;
 use App\Models\Laporan;
 use App\Models\User;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -14,6 +15,10 @@ use Illuminate\Support\Str;
 
 class BiodataLinkService
 {
+    public function __construct(
+        private LampiranFieldService $lampiranFieldService
+    ) {}
+
     public function updateLinkSettings(Laporan $laporan, bool $active, ?string $expiresAt, User $actor): Laporan
     {
         $token = $laporan->biodata_token ?: $this->generateUniqueToken();
@@ -43,16 +48,21 @@ class BiodataLinkService
 
     public function storeExternalSubmission(Laporan $laporan, array $data, ?string $ipAddress): LampiranBiodata
     {
+        $type = LampiranType::where('slug', 'biodata')->firstOrFail();
+        $values = $this->lampiranFieldService->storeUploads($type->fields, $data['values']);
+
         return $laporan->lampiranBiodatas()->create([
-            'nama_lengkap' => $data['nama_lengkap'],
-            'nip_nik' => $data['nip_nik'] ?? null,
-            'jabatan' => $data['jabatan'],
-            'pangkat_golongan' => $data['pangkat_golongan'] ?? null,
-            'unit_kerja_instansi' => $data['unit_kerja_instansi'],
-            'no_hp' => $data['no_hp'] ?? null,
-            'email' => $data['email'] ?? null,
-            'alamat_instansi' => $data['alamat_instansi'] ?? null,
-            'peran_kegiatan' => $data['peran_kegiatan'] ?? 'Peserta',
+            'nama_lengkap' => $values['nama_lengkap'],
+            'nip_nik' => $values['nip_nik'] ?? null,
+            'jabatan' => $values['jabatan'],
+            'pangkat_golongan' => $values['pangkat_golongan'] ?? null,
+            'unit_kerja_instansi' => $values['unit_kerja_instansi'],
+            'no_hp' => $values['no_hp'] ?? null,
+            'email' => $values['email'] ?? null,
+            'alamat_instansi' => $values['alamat_instansi'] ?? null,
+            'peran_kegiatan' => $values['peran_kegiatan'] ?? 'Peserta',
+            'values' => $values,
+            'field_schema' => $type->fields,
             'status_verifikasi' => 'menunggu_verifikasi',
             'submitted_ip' => $ipAddress,
         ]);
@@ -60,26 +70,34 @@ class BiodataLinkService
 
     public function updateAndVerify(LampiranBiodata $biodata, array $data, User $actor): LampiranBiodata
     {
+        $type = LampiranType::where('slug', 'biodata')->firstOrFail();
+        $fields = $biodata->field_schema ?: $type->fields;
+        $previousValues = $biodata->values ?? [];
+        $values = array_key_exists('values', $data)
+            ? $this->lampiranFieldService->storeUploads($fields, $data['values'], $previousValues)
+            : $previousValues;
+        $this->lampiranFieldService->deleteReplacedUploads($fields, $previousValues, $values);
         $status = $data['status_verifikasi'] ?? $biodata->status_verifikasi;
         $isVerifying = in_array($status, ['disetujui', 'ditolak'], true);
 
         $biodata->update([
-            'nama_lengkap' => $data['nama_lengkap'] ?? $biodata->nama_lengkap,
-            'nip_nik' => array_key_exists('nip_nik', $data) ? $data['nip_nik'] : $biodata->nip_nik,
-            'jabatan' => $data['jabatan'] ?? $biodata->jabatan,
-            'pangkat_golongan' => array_key_exists('pangkat_golongan', $data) ? $data['pangkat_golongan'] : $biodata->pangkat_golongan,
-            'unit_kerja_instansi' => $data['unit_kerja_instansi'] ?? $biodata->unit_kerja_instansi,
-            'no_hp' => array_key_exists('no_hp', $data) ? $data['no_hp'] : $biodata->no_hp,
-            'email' => array_key_exists('email', $data) ? $data['email'] : $biodata->email,
-            'alamat_instansi' => array_key_exists('alamat_instansi', $data) ? $data['alamat_instansi'] : $biodata->alamat_instansi,
-            'peran_kegiatan' => array_key_exists('peran_kegiatan', $data) ? $data['peran_kegiatan'] : $biodata->peran_kegiatan,
+            'nama_lengkap' => $values['nama_lengkap'] ?? $biodata->nama_lengkap,
+            'nip_nik' => $values['nip_nik'] ?? $biodata->nip_nik,
+            'jabatan' => $values['jabatan'] ?? $biodata->jabatan,
+            'pangkat_golongan' => $values['pangkat_golongan'] ?? $biodata->pangkat_golongan,
+            'unit_kerja_instansi' => $values['unit_kerja_instansi'] ?? $biodata->unit_kerja_instansi,
+            'no_hp' => $values['no_hp'] ?? $biodata->no_hp,
+            'email' => $values['email'] ?? $biodata->email,
+            'alamat_instansi' => $values['alamat_instansi'] ?? $biodata->alamat_instansi,
+            'peran_kegiatan' => $values['peran_kegiatan'] ?? $biodata->peran_kegiatan,
+            'values' => $values,
             'status_verifikasi' => $status,
             'catatan_verifikasi' => $data['catatan_verifikasi'] ?? $biodata->catatan_verifikasi,
             'verified_by' => $isVerifying ? $actor->id : $biodata->verified_by,
             'verified_at' => $isVerifying ? now() : $biodata->verified_at,
         ]);
 
-        AuditLog::record('biodata.verify', $biodata, "Memverifikasi biodata {$biodata->nama_lengkap} menjadi {$status}", $actor->id);
+        AuditLog::record('biodata.verify', $biodata, "Memverifikasi biodata {$biodata->fieldValue('nama_lengkap')} menjadi {$status}", $actor->id);
 
         return $biodata->fresh();
     }

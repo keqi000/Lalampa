@@ -10,10 +10,12 @@ class NotifikasiController extends Controller
 {
     public function index(Request $request): View
     {
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
         $notifications = $request->user()
             ->notifications()
             ->latest()
-            ->paginate(20);
+            ->paginate($perPage);
 
         return view('notifikasi.index', compact('notifications'));
     }

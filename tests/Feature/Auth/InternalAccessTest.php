@@ -55,4 +55,33 @@ class InternalAccessTest extends TestCase
             ->get('/admin')
             ->assertForbidden();
     }
+
+    public function test_only_pembuat_can_open_document_creation_forms_and_submit_create_requests(): void
+    {
+        $creationRoutes = [
+            ['create' => 'arsip.create', 'store' => 'arsip.store'],
+            ['create' => 'panduan.create', 'store' => 'panduan.store'],
+            ['create' => 'laporan.create', 'store' => 'laporan.store'],
+        ];
+        $nonCreators = User::whereIn('role', ['spi', 'kasubag', 'kepala_bpmp', 'admin'])->get();
+
+        foreach ($nonCreators as $user) {
+            foreach ($creationRoutes as $routes) {
+                $this->actingAs($user)->get(route($routes['create']))->assertForbidden();
+                $this->actingAs($user)->post(route($routes['store']))->assertForbidden();
+            }
+        }
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)
+            ->get(route('admin.lampiran-types.index'))
+            ->assertOk();
+
+        $this->get(route('panduan.index'))
+            ->assertOk()
+            ->assertDontSee(route('panduan.create'), false);
+        $this->get(route('laporan.index'))
+            ->assertOk()
+            ->assertDontSee(route('laporan.create'), false);
+    }
 }

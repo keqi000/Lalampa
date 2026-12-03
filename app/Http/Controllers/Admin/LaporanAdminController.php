@@ -13,6 +13,8 @@ class LaporanAdminController extends Controller
     {
         $status = $request->query('status');
         $q = trim((string) $request->query('q', ''));
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $laporans = Laporan::with(['pembuat', 'kategori', 'panduan', 'persetujuans.instrumenResults'])
             ->when($status, fn ($query) => $query->where('status', $status))
@@ -22,7 +24,7 @@ class LaporanAdminController extends Controller
                     ->orWhere('kode_laporan', 'like', $like);
             }))
             ->orderByDesc('updated_at')
-            ->paginate(20)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('admin.laporan.index', compact('laporans', 'status', 'q'));

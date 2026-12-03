@@ -8,7 +8,7 @@ class StorePanduanRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->role === 'pembuat';
     }
 
     public function rules(): array

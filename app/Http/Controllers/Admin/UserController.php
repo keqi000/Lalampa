@@ -23,6 +23,8 @@ class UserController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
         $role = $request->query('role');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $users = User::query()
             ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
@@ -34,7 +36,7 @@ class UserController extends Controller
             }))
             ->when($role, fn ($query) => $query->where('role', $role))
             ->orderBy('name')
-            ->paginate(20)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('admin.users.index', compact('users', 'q', 'role'));

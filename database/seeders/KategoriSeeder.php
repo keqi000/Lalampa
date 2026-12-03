@@ -10,12 +10,12 @@ class KategoriSeeder extends Seeder
     public function run(): void
     {
         $parents = [
-            ['nama' => 'Arsip Umum & Persuratan', 'kode' => 'ARK', 'slug' => 'arsip-umum-persuratan', 'deskripsi' => 'Surat masuk, surat keluar, surat edaran, dan arsip administrasi umum.', 'urutan' => 1],
-            ['nama' => 'Panduan Kegiatan', 'kode' => 'PND', 'slug' => 'panduan-kegiatan', 'deskripsi' => 'Dokumen panduan pelaksanaan kegiatan sebelum acara dimulai.', 'urutan' => 2],
-            ['nama' => 'Laporan Kegiatan', 'kode' => 'LAP', 'slug' => 'laporan-kegiatan', 'deskripsi' => 'Laporan resmi pelaksanaan kegiatan, bimbingan teknis, dan workshop.', 'urutan' => 3],
-            ['nama' => 'Monitoring & Evaluasi', 'kode' => 'MONEV', 'slug' => 'monitoring-evaluasi', 'deskripsi' => 'Dokumen pemantauan dan evaluasi penjaminan mutu pendidikan.', 'urutan' => 4],
-            ['nama' => 'Rapat & Koordinasi', 'kode' => 'RPT', 'slug' => 'rapat-koordinasi', 'deskripsi' => 'Berita acara rapat rutin, rapat pimpinan, dan koordinasi lintas unit.', 'urutan' => 5],
-            ['nama' => 'Keuangan & Perjalanan Dinas', 'kode' => 'KEU', 'slug' => 'keuangan-perjalanan-dinas', 'deskripsi' => 'Dokumen SPD, SPT, dan pertanggungjawaban perjalanan dinas.', 'urutan' => 6],
+            ['nama' => 'Arsip Umum & Persuratan', 'kode' => 'ARK', 'slug' => 'arsip-umum-persuratan', 'deskripsi' => 'Surat masuk, surat keluar, surat edaran, dan arsip administrasi umum.', 'urutan' => 1, 'untuk_laporan' => false],
+            ['nama' => 'Panduan Kegiatan', 'kode' => 'PND', 'slug' => 'panduan-kegiatan', 'deskripsi' => 'Dokumen panduan pelaksanaan kegiatan sebelum acara dimulai.', 'urutan' => 2, 'untuk_laporan' => false],
+            ['nama' => 'Laporan Kegiatan', 'kode' => 'LAP', 'slug' => 'laporan-kegiatan', 'deskripsi' => 'Laporan resmi pelaksanaan kegiatan, bimbingan teknis, dan workshop.', 'urutan' => 3, 'untuk_laporan' => true],
+            ['nama' => 'Monitoring & Evaluasi', 'kode' => 'MONEV', 'slug' => 'monitoring-evaluasi', 'deskripsi' => 'Dokumen pemantauan dan evaluasi penjaminan mutu pendidikan.', 'urutan' => 4, 'untuk_laporan' => true],
+            ['nama' => 'Rapat & Koordinasi', 'kode' => 'RPT', 'slug' => 'rapat-koordinasi', 'deskripsi' => 'Berita acara rapat rutin, rapat pimpinan, dan koordinasi lintas unit.', 'urutan' => 5, 'untuk_laporan' => true],
+            ['nama' => 'Keuangan & Perjalanan Dinas', 'kode' => 'KEU', 'slug' => 'keuangan-perjalanan-dinas', 'deskripsi' => 'Dokumen SPD, SPT, dan pertanggungjawaban perjalanan dinas.', 'urutan' => 6, 'untuk_laporan' => false],
         ];
 
         $map = [];
@@ -28,6 +28,7 @@ class KategoriSeeder extends Seeder
                     'deskripsi' => $item['deskripsi'],
                     'parent_id' => null,
                     'urutan' => $item['urutan'],
+                    'untuk_laporan' => $item['untuk_laporan'],
                 ]
             );
             $map[$item['kode']] = $kategori->id;
@@ -50,6 +51,7 @@ class KategoriSeeder extends Seeder
                     'deskripsi' => null,
                     'parent_id' => $map[$child['parent']],
                     'urutan' => $child['urutan'],
+                    'untuk_laporan' => in_array($child['parent'], ['LAP', 'MONEV', 'RPT'], true),
                 ]
             );
         }

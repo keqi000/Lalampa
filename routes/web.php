@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InstrumenReviewController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\LampiranTypeController;
 use App\Http\Controllers\Admin\KonfigurasiController;
 use App\Http\Controllers\Admin\LaporanAdminController;
 use App\Http\Controllers\Admin\UserController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eksternal\BiodataEksternalController;
 use App\Http\Controllers\Laporan\LampiranBiodataController;
+use App\Http\Controllers\Laporan\LampiranDinamisController;
 use App\Http\Controllers\Laporan\LampiranController;
 use App\Http\Controllers\Laporan\LampiranDokumenController;
 use App\Http\Controllers\Laporan\LaporanController;
@@ -94,6 +96,10 @@ Route::middleware(['auth', 'active_user'])->group(function () {
         Route::get('/{laporan}/pdf', [LaporanController::class, 'downloadPdf'])->name('pdf.download');
 
         Route::prefix('/{laporan}/lampiran')->name('lampiran.')->group(function () {
+            Route::get('/dinamis/{slug}', [LampiranDinamisController::class, 'show'])->name('dynamic');
+            Route::post('/dinamis/{slug}', [LampiranDinamisController::class, 'store'])->name('dynamic.store');
+            Route::delete('/dinamis/entri/{entry}', [LampiranDinamisController::class, 'destroy'])->name('dynamic.destroy');
+            Route::get('/dinamis/entri/{entry}/file/{fieldPath}', [LampiranDinamisController::class, 'downloadFile'])->name('dynamic.file');
             Route::get('/rapat-rutin', [LampiranController::class, 'rapatRutin'])->name('rapat-rutin');
             Route::post('/rapat-rutin', [LampiranController::class, 'storeRapatRutin'])->name('rapat-rutin.store');
             Route::get('/rapat-tidak-rutin', [LampiranController::class, 'rapatTidakRutin'])->name('rapat-tidak-rutin');
@@ -108,6 +114,7 @@ Route::middleware(['auth', 'active_user'])->group(function () {
             Route::put('/biodata/link', [LampiranBiodataController::class, 'updateLink'])->name('biodata.link');
             Route::post('/biodata/regenerate', [LampiranBiodataController::class, 'regenerateToken'])->name('biodata.regenerate');
             Route::post('/biodata/approve-all', [LampiranBiodataController::class, 'approveAll'])->name('biodata.approve-all');
+            Route::get('/biodata/{biodata}/file/{fieldPath}', [LampiranBiodataController::class, 'downloadFile'])->name('biodata.file');
             Route::put('/biodata/{biodata}', [LampiranBiodataController::class, 'verify'])->name('biodata.verify');
             Route::delete('/biodata/{biodata}', [LampiranBiodataController::class, 'destroy'])->name('biodata.destroy');
 
@@ -166,6 +173,9 @@ Route::middleware(['auth', 'active_user'])->group(function () {
 
         Route::get('/konfigurasi', [KonfigurasiController::class, 'index'])->name('konfigurasi.index');
         Route::put('/konfigurasi', [KonfigurasiController::class, 'update'])->name('konfigurasi.update');
+        Route::get('/jenis-lampiran', [LampiranTypeController::class, 'index'])->name('lampiran-types.index');
+        Route::post('/jenis-lampiran', [LampiranTypeController::class, 'store'])->name('lampiran-types.store');
+        Route::put('/jenis-lampiran/{type}', [LampiranTypeController::class, 'update'])->name('lampiran-types.update');
 
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
     });

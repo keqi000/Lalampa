@@ -27,6 +27,7 @@
                      },
                      body: formData
                  });
+                 if (window.bpmpRedirectToLoginIfExpired(res)) return;
                  if (res.ok) {
                      const json = await res.json();
                      this.autosaveStatus = 'Draft tersimpan otomatis pukul ' + json.saved_at;
@@ -131,6 +132,21 @@
                     <label for="tanggal_laporan" class="block text-sm font-medium text-[#0F172A] mb-1.5">Tanggal Laporan <span class="text-[#991B1B]">*</span></label>
                     <input id="tanggal_laporan" name="tanggal_laporan" type="date" value="{{ old('tanggal_laporan', $laporan->tanggal_laporan->toDateString()) }}" required class="input-field font-code">
                 </div>
+            </div>
+        </section>
+
+        <section class="panel p-5 sm:p-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-[#1B4F72]">Lampiran yang Akan Ditambahkan</h2>
+                <p class="mt-1 text-sm text-[#475569]">Pilih jenis lampiran yang diperlukan. Jenis yang tidak dipilih tidak ditampilkan pada navigasi dan PDF.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @foreach($lampiranTypes as $type)
+                    <label class="flex items-center gap-2.5 p-3 rounded-[6px] border border-[#CBD5E1] bg-white min-h-[44px]">
+                        <input type="checkbox" name="lampiran_types[]" value="{{ $type->slug }}" @checked(in_array($type->slug, old('lampiran_types', $laporan->lampiran_types ?? []), true)) class="w-4 h-4 rounded-[4px]">
+                        <span class="text-sm font-medium text-[#0F172A]">{{ $type->label }}</span>
+                    </label>
+                @endforeach
             </div>
         </section>
 

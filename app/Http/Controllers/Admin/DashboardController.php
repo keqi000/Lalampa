@@ -9,11 +9,12 @@ use App\Models\InstrumenReview;
 use App\Models\Laporan;
 use App\Models\Panduan;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $totalArsip = Arsip::count();
         $totalUserAktif = User::active()->count();
@@ -45,10 +46,12 @@ class DashboardController extends Controller
             $monthlyTotals[] = (int) ($monthlyRaw[$m] ?? 0);
         }
 
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
         $recentLogs = AuditLog::with('user')
             ->orderByDesc('created_at')
-            ->limit(12)
-            ->get();
+            ->paginate($perPage, ['*'], 'audit_page')
+            ->withQueryString();
 
         return view('admin.dashboard.index', compact(
             'totalArsip',

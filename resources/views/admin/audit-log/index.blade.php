@@ -10,7 +10,7 @@
         <p class="mt-1 text-sm text-[#475569]">Rekaman kronologis autentikasi, pengarsipan, verifikasi panduan, persetujuan laporan, dan perubahan data admin.</p>
     </div>
 
-    <form method="GET" action="{{ route('admin.audit-log.index') }}" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <form method="GET" action="{{ route('admin.audit-log.index') }}" data-ajax-filter="audit-logs" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
         <div class="flex-1">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Aksi / Keterangan / IP</label>
             <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Contoh: arsip.download, persetujuan, login..." class="input-field">
@@ -24,9 +24,20 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Filter Log</button>
+        <div class="w-full sm:w-56">
+            <label for="action" class="block text-xs font-medium text-[#475569] mb-1">Aksi</label>
+            <select id="action" name="action" class="input-field">
+                <option value="">Semua Aksi</option>
+                @foreach($actions as $availableAction)
+                    <option value="{{ $availableAction }}" @selected($action === $availableAction)>{{ $availableAction }}</option>
+                @endforeach
+            </select>
+        </div>
+        <input type="hidden" name="per_page" value="{{ $logs->perPage() }}">
+        <a href="{{ route('admin.audit-log.index') }}" data-filter-reset="audit-logs" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="audit-logs" class="space-y-4">
     @if($logs->isEmpty())
         <x-ui.empty-state
             title="Belum ada rekaman audit"
@@ -59,7 +70,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $logs->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$logs" />
+    </div>
 </div>
 @endsection

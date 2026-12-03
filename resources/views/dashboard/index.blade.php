@@ -25,8 +25,8 @@
                 <a href="{{ route('persetujuan.index') }}" class="btn btn-secondary">Antrian Laporan</a>
             @elseif($user->isReviewer())
                 <a href="{{ route('persetujuan.index') }}" class="btn btn-primary">Buka Antrian Telaah</a>
-                <a href="{{ route('arsip.index') }}" class="btn btn-secondary">Cari Arsip Berkas</a>
-            @else
+                <a href="{{ route('arsip.index') }}" class="btn btn-secondary">Cari Arsip Laporan</a>
+            @elseif($user->role === 'pembuat')
                 <a href="{{ route('panduan.create') }}" class="btn btn-secondary">Ajukan Panduan</a>
                 <a href="{{ route('laporan.create') }}" class="btn btn-primary">Buat Laporan Baru</a>
             @endif
@@ -37,7 +37,7 @@
     <section aria-label="Ringkasan angka operasional" class="panel overflow-hidden">
         <dl class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0]">
             <div class="px-4 sm:px-5 py-4">
-                <dt class="text-xs font-medium text-[#475569]">Total Berkas Arsip</dt>
+                <dt class="text-xs font-medium text-[#475569]">Laporan Diarsipkan</dt>
                 <dd class="mt-1.5 font-code text-2xl font-semibold text-[#0F172A]">{{ number_format($totalArsip) }}</dd>
             </div>
             <div class="px-4 sm:px-5 py-4 border-l lg:border-l-0 border-[#E2E8F0]">
@@ -191,8 +191,8 @@
                 </div>
             @endif
         </section>
-    @else
-        {{-- Pembuat / Admin Working Queue --}}
+    @elseif($user->role === 'pembuat')
+        {{-- Pembuat Working Queue --}}
         @if($totalBiodataPending > 0)
             <div class="rounded-[6px] border border-[#FDE68A] bg-[#FFFBEB] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -285,20 +285,18 @@
         </div>
     @endif
 
-    {{-- Bottom Section: Recent Official Archives & Real Audit Trail --}}
+    {{-- Bottom Section: Recent Report Archives & Real Audit Trail --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section class="lg:col-span-7 panel overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-                <h2 class="text-base font-semibold text-[#0F172A]">Berkas Arsip Terbaru</h2>
+                <h2 class="text-base font-semibold text-[#0F172A]">Laporan Terarsip Terbaru</h2>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('arsip.create') }}" class="text-xs link-action">Unggah Berkas</a>
-                    <a href="{{ route('arsip.index') }}" class="text-xs link-action">Semua Arsip</a>
+                    <a href="{{ route('arsip.index') }}" class="text-xs link-action">Semua Laporan</a>
                 </div>
             </div>
             @if($arsipTerbaru->isEmpty())
                 <div class="px-5 py-8 text-sm text-[#475569]">
-                    Belum ada berkas di repositori arsip BPMP.
-                    <a href="{{ route('arsip.create') }}" class="link-action ml-1">Unggah berkas pertama</a>.
+                    Belum ada laporan resmi yang tersimpan di repositori.
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -329,7 +327,7 @@
             @endif
         </section>
 
-        <section class="lg:col-span-5 panel overflow-hidden">
+        <section class="lg:col-span-5 panel overflow-hidden" data-ajax-list="dashboard-activity">
             <div class="px-5 py-4 border-b border-[#E2E8F0]">
                 <h2 class="text-base font-semibold text-[#0F172A]">Catatan Aktivitas Terkini</h2>
             </div>
@@ -350,6 +348,9 @@
                     @endforeach
                 </ul>
             @endif
+            <div class="p-4 border-t border-[#E2E8F0]">
+                <x-ui.pagination :paginator="$aktivitasTerkini" />
+            </div>
         </section>
     </div>
 </div>

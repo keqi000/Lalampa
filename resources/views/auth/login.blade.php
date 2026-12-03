@@ -15,7 +15,7 @@
 
         @include('components.ui.flash')
 
-        <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4" x-data="{ submitting: false }" @submit="submitting = true">
+        <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4" x-data="{ submitting: false, showPassword: false }" @submit="submitting = true">
             @csrf
 
             <div>
@@ -42,14 +42,23 @@
                         Lupa kata sandi?
                     </a>
                 </div>
-                <input id="password"
-                       name="password"
-                       type="password"
-                       required
-                       autocomplete="current-password"
-                       placeholder="Masukkan kata sandi"
-                       @error('password') aria-invalid="true" @enderror
-                       class="input-field">
+                <div class="relative">
+                    <input id="password"
+                           name="password"
+                           :type="showPassword ? 'text' : 'password'"
+                           required
+                           autocomplete="current-password"
+                           placeholder="Masukkan kata sandi"
+                           @error('password') aria-invalid="true" @enderror
+                           class="input-field pr-24">
+                    <button type="button"
+                            @click="showPassword = !showPassword"
+                            :aria-pressed="showPassword.toString()"
+                            aria-controls="password"
+                            class="absolute inset-y-0 right-3 text-xs font-medium text-[#1D6396] hover:underline"
+                            x-text="showPassword ? 'Sembunyikan' : 'Tampilkan'">
+                    </button>
+                </div>
                 @error('password')
                     <p class="mt-1 text-xs text-[#991B1B]">{{ $message }}</p>
                 @enderror

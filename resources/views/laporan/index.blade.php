@@ -10,10 +10,12 @@
             <h1 class="page-title">Laporan Terstandar BPMP</h1>
             <p class="mt-1 text-sm text-[#475569]">Susun laporan kegiatan melalui formulir terstruktur agar Lembar Pengesahan dan format PDF seragam.</p>
         </div>
-        <a href="{{ route('laporan.create') }}" class="btn btn-primary shrink-0">Buat Laporan Baru</a>
+        @if(auth()->user()->role === 'pembuat')
+            <a href="{{ route('laporan.create') }}" class="btn btn-primary shrink-0">Buat Laporan Baru</a>
+        @endif
     </div>
 
-    <form method="GET" action="{{ route('laporan.index') }}" class="panel p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+    <form method="GET" action="{{ route('laporan.index') }}" data-ajax-filter="laporans" class="panel p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-end">
         <div class="flex-1">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Laporan</label>
             <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Judul atau kode laporan..." class="input-field">
@@ -40,15 +42,16 @@
                 </select>
             </div>
         @endif
-        <button type="submit" class="btn btn-primary">Terapkan</button>
+        <a href="{{ route('laporan.index') }}" data-filter-reset="laporans" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="laporans" class="space-y-4">
     @if($laporans->isEmpty())
         <x-ui.empty-state
             title="Belum ada laporan yang tercatat"
             description="Buat laporan baru secara langsung atau pilih dari Panduan Kegiatan yang telah disetujui Kasubag."
-            actionLabel="Buat Laporan Pertama"
-            :actionUrl="route('laporan.create')"
+            :actionLabel="auth()->user()->role === 'pembuat' ? 'Buat Laporan Pertama' : null"
+            :actionUrl="auth()->user()->role === 'pembuat' ? route('laporan.create') : null"
         />
     @else
         <div class="panel overflow-hidden">
@@ -101,7 +104,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $laporans->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$laporans" />
+    </div>
 </div>
 @endsection

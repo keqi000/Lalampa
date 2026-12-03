@@ -22,12 +22,14 @@ class ArsipAdminController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
         $trashed = $request->query('trashed') === '1';
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $arsips = Arsip::with(['kategori', 'user'])
             ->when($trashed, fn ($query) => $query->onlyTrashed())
             ->search($q)
             ->orderByDesc('created_at')
-            ->paginate(20)
+            ->paginate($perPage)
             ->withQueryString();
 
         $kategoris = Kategori::with('parent')->ordered()->get();

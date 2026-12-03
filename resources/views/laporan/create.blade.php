@@ -7,22 +7,25 @@
 @php
     $panduanMap = $panduans->keyBy('id')->map(fn ($p) => [
         'judul' => 'Laporan ' . $p->judul_kegiatan,
-        'kategori_id' => (string) $p->kategori_id,
+        'kategori_id' => $p->kategori?->untuk_laporan ? (string) $p->kategori_id : '',
         'kode' => $p->kode_panduan,
         'file' => $p->file_name_sistem,
     ]);
+    $selectedReportCategoryId = $selectedPanduan?->kategori?->untuk_laporan
+        ? (string) $selectedPanduan->kategori_id
+        : (string) ($kategoris->first()?->id ?? '');
 @endphp
 <div class="max-w-4xl space-y-6"
      x-data="{
          panduanMap: @js($panduanMap),
          panduanId: @js((string) old('panduan_id', $selectedPanduan?->id ?? '')),
          judul: @js(old('judul', $selectedPanduan ? 'Laporan ' . $selectedPanduan->judul_kegiatan : '')),
-         kategoriId: @js((string) old('kategori_id', $selectedPanduan?->kategori_id ?? ($kategoris->first()?->id ?? ''))),
+         kategoriId: @js((string) old('kategori_id', $selectedReportCategoryId)),
          onPanduanChange() {
              const p = this.panduanMap[this.panduanId];
              if (p) {
                  if (!this.judul) this.judul = p.judul;
-                 this.kategoriId = p.kategori_id;
+                 if (p.kategori_id) this.kategoriId = p.kategori_id;
              }
          }
      }">
@@ -79,6 +82,21 @@
                     <label for="tanggal_laporan" class="block text-sm font-medium text-[#0F172A] mb-1.5">Tanggal Laporan <span class="text-[#991B1B]">*</span></label>
                     <input id="tanggal_laporan" name="tanggal_laporan" type="date" value="{{ old('tanggal_laporan', now()->toDateString()) }}" required class="input-field font-code">
                 </div>
+            </div>
+        </section>
+
+        <section class="panel p-5 sm:p-6 space-y-4">
+            <div>
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-[#1B4F72]">Lampiran yang Akan Ditambahkan</h2>
+                <p class="mt-1 text-sm text-[#475569]">Pilih jenis lampiran yang diperlukan. Anda boleh memilih sebagian, semuanya, atau tidak memilih lampiran tambahan.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @foreach($lampiranTypes as $type)
+                    <label class="flex items-center gap-2.5 p-3 rounded-[6px] border border-[#CBD5E1] bg-white min-h-[44px]">
+                        <input type="checkbox" name="lampiran_types[]" value="{{ $type->slug }}" @checked(in_array($type->slug, old('lampiran_types', []), true)) class="w-4 h-4 rounded-[4px]">
+                        <span class="text-sm font-medium text-[#0F172A]">{{ $type->label }}</span>
+                    </label>
+                @endforeach
             </div>
         </section>
 

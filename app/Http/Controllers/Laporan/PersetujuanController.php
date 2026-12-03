@@ -21,6 +21,8 @@ class PersetujuanController extends Controller
     {
         $user = $request->user();
         $tab = $request->query('tab', 'antrian');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $targetStatus = match ($user->role) {
             'spi' => 'menunggu_spi',
@@ -50,7 +52,7 @@ class PersetujuanController extends Controller
                 $q->whereHas('persetujuans', fn ($sub) => $sub->where('reviewer_id', $user->id))
                     ->orderByDesc('updated_at');
             })
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('persetujuan.index', compact('laporans', 'tab', 'antrianCount'));

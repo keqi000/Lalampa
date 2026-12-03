@@ -70,7 +70,7 @@
 
         <div class="pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
             <button type="submit" class="btn btn-primary">Simpan Berita Acara</button>
-            <a href="{{ $nextRoute }}" class="btn btn-secondary">Lanjut ke {{ $nextLabel }}</a>
+            <x-laporan.next-lampiran :laporan="$laporan" :current="$nextType" />
         </div>
     </form>
 

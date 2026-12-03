@@ -158,11 +158,17 @@
                         </label>
                         <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-[6px] border border-[#CBD5E1] bg-white text-sm font-medium">
                             <input type="radio" name="aksi" value="revisi" x-model="aksi">
-                            <span>Minta Revisi ke Pembuat</span>
+                            <span>
+                                Minta Revisi ke Pembuat
+                                <span class="block text-xs font-normal text-[#475569]">Pembuat dapat memperbaiki laporan lalu mengirimkannya kembali.</span>
+                            </span>
                         </label>
                         <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-[6px] border border-[#CBD5E1] bg-white text-sm font-medium">
                             <input type="radio" name="aksi" value="tolak" x-model="aksi">
-                            <span>Tolak Laporan</span>
+                            <span>
+                                Tolak Laporan (Keputusan Akhir)
+                                <span class="block text-xs font-normal text-[#475569]">Proses laporan dihentikan dan tidak dapat dilanjutkan kembali.</span>
+                            </span>
                         </label>
                     </div>
                 </div>

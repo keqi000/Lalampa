@@ -11,6 +11,14 @@
         'kepala_bpmp' => \App\Models\Laporan::where('status', 'menunggu_kepala')->count(),
         default => 0,
     };
+    $activeReportQuery = \App\Models\Laporan::whereNotIn('status', ['disetujui', 'ditolak']);
+    $activeGuideQuery = \App\Models\Panduan::whereNotIn('status', ['disetujui', 'ditolak']);
+    if ($currentUser?->role === 'pembuat') {
+        $activeReportQuery->where('pembuat_id', $currentUser->id);
+        $activeGuideQuery->where('pembuat_id', $currentUser->id);
+    }
+    $activeReportBadge = $currentUser ? $activeReportQuery->count() : 0;
+    $activeGuideBadge = $currentUser ? $activeGuideQuery->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -18,6 +26,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="login-url" content="{{ route('login') }}">
     <title>@yield('title', 'Dashboard') | BPMP Arsip & Laporan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,10 +94,10 @@
                     <ul class="space-y-1">
                         @php
                             $mainNav = [
-                                ['route' => 'dashboard', 'pattern' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
-                                ['route' => 'arsip.index', 'pattern' => 'arsip.*', 'label' => 'Arsip Berkas', 'icon' => 'archive'],
-                                ['route' => 'panduan.index', 'pattern' => ['panduan.index', 'panduan.create', 'panduan.show', 'panduan.edit'], 'label' => 'Panduan Kegiatan', 'icon' => 'guide'],
-                                ['route' => 'laporan.index', 'pattern' => 'laporan.*', 'label' => 'Laporan', 'icon' => 'report'],
+                                ['route' => 'dashboard', 'pattern' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard', 'badge' => 0],
+                                ['route' => 'arsip.index', 'pattern' => 'arsip.*', 'label' => 'Arsip Laporan', 'icon' => 'archive', 'badge' => 0],
+                                ['route' => 'panduan.index', 'pattern' => ['panduan.index', 'panduan.create', 'panduan.show', 'panduan.edit'], 'label' => 'Panduan Kegiatan', 'icon' => 'guide', 'badge' => $activeGuideBadge],
+                                ['route' => 'laporan.index', 'pattern' => 'laporan.*', 'label' => 'Laporan', 'icon' => 'report', 'badge' => $activeReportBadge],
                             ];
                         @endphp
                         @foreach($mainNav as $item)
@@ -97,10 +106,20 @@
                                 <a href="{{ route($item['route']) }}"
                                    title="{{ $item['label'] }}"
                                    aria-current="{{ $active ? 'page' : 'false' }}"
-                                   class="flex items-center gap-3 px-2.5 py-2.5 min-h-[44px] lg:min-h-[38px] rounded-[6px] text-sm transition-colors {{ $active ? 'bg-[#1B4F72] text-white font-medium' : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}"
+                                   class="flex items-center justify-between gap-2 px-2.5 py-2.5 min-h-[44px] lg:min-h-[38px] rounded-[6px] text-sm transition-colors {{ $active ? 'bg-[#1B4F72] text-white font-medium' : 'text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]' }}"
                                    :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''">
-                                    @include('components.ui.nav-icon', ['name' => $item['icon']])
-                                    <span class="truncate" :class="sidebarCollapsed ? 'lg:sr-only' : ''">{{ $item['label'] }}</span>
+                                    <span class="flex items-center gap-3 min-w-0">
+                                        @include('components.ui.nav-icon', ['name' => $item['icon']])
+                                        <span class="truncate" :class="sidebarCollapsed ? 'lg:sr-only' : ''">{{ $item['label'] }}</span>
+                                    </span>
+                                    @if($item['badge'] > 0)
+                                        <span data-sidebar-count="{{ $item['icon'] === 'guide' ? 'panduan' : 'laporan' }}"
+                                              data-count="{{ $item['badge'] }}"
+                                              title="{{ number_format($item['badge']) }} {{ $item['icon'] === 'guide' ? 'panduan' : 'laporan' }} masih dalam proses"
+                                              class="font-code text-xs px-1.5 py-0.5 rounded-[4px] shrink-0 {{ $active ? 'bg-white/20 text-white' : 'bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]' }}">
+                                            {{ number_format($item['badge']) }}
+                                        </span>
+                                    @endif
                                 </a>
                             </li>
                         @endforeach

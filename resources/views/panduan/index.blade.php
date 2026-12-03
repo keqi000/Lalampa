@@ -14,11 +14,13 @@
             @if(auth()->user()->role === 'kasubag')
                 <a href="{{ route('panduan.verifikasi.index') }}" class="btn btn-secondary">Antrian Verifikasi Kasubag</a>
             @endif
-            <a href="{{ route('panduan.create') }}" class="btn btn-primary">Unggah Panduan Baru</a>
+            @if(auth()->user()->role === 'pembuat')
+                <a href="{{ route('panduan.create') }}" class="btn btn-primary">Unggah Panduan Baru</a>
+            @endif
         </div>
     </div>
 
-    <form method="GET" action="{{ route('panduan.index') }}" class="panel p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+    <form method="GET" action="{{ route('panduan.index') }}" data-ajax-filter="panduans" class="panel p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-end">
         <div class="flex-1">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Panduan</label>
             <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Judul kegiatan atau kode panduan..." class="input-field">
@@ -40,15 +42,16 @@
                 <option value="semua" @selected($scope === 'semua')>Semua Pegawai</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Terapkan</button>
+        <a href="{{ route('panduan.index') }}" data-filter-reset="panduans" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="panduans" class="space-y-4">
     @if($panduans->isEmpty())
         <x-ui.empty-state
             title="Belum ada panduan kegiatan"
             description="Mulai tahapan pra-kegiatan dengan mengunggah dokumen panduan untuk diverifikasi oleh Kasubag."
-            actionLabel="Unggah Panduan Pertama"
-            :actionUrl="route('panduan.create')"
+            :actionLabel="auth()->user()->role === 'pembuat' ? 'Unggah Panduan Pertama' : null"
+            :actionUrl="auth()->user()->role === 'pembuat' ? route('panduan.create') : null"
         />
     @else
         <div class="panel overflow-hidden">
@@ -97,7 +100,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $panduans->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$panduans" />
+    </div>
 </div>
 @endsection

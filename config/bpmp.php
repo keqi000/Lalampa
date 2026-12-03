@@ -23,6 +23,14 @@ return [
         'Laporan Lainnya',
     ],
 
+    'jenis_lampiran_laporan' => [
+        'rapat_rutin' => 'Lampiran Rapat Rutin',
+        'rapat_tidak_rutin' => 'Lampiran Rapat Tidak Rutin',
+        'monev' => 'Lampiran Monev',
+        'biodata' => 'Lampiran Biodata Peserta',
+        'dokumen' => 'Lampiran Dokumen Upload',
+    ],
+
     'jenis_dokumen_lampiran' => [
         'spd' => 'Surat Perjalanan Dinas (SPD)',
         'spt' => 'Surat Perintah Tugas (SPT)',

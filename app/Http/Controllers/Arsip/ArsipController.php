@@ -25,9 +25,18 @@ class ArsipController extends Controller
         $this->authorize('viewAny', Arsip::class);
 
         $filters = $request->only(['q', 'kategori_id', 'tahun', 'bulan', 'ext', 'sort']);
-        $arsips = $this->arsipService->search($filters, 15);
-        $kategoris = Kategori::with('parent')->ordered()->get();
-        $tahunOptions = Arsip::select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
+        $arsips = $this->arsipService->search($filters, $perPage);
+        $kategoris = Kategori::with('parent')
+            ->whereHas('arsips', fn ($query) => $query->whereNotNull('laporan_id'))
+            ->ordered()
+            ->get();
+        $tahunOptions = Arsip::whereNotNull('laporan_id')
+            ->select('tahun')
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun');
         if ($tahunOptions->isEmpty()) {
             $tahunOptions = collect([now()->year]);
         }

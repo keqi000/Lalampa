@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Arsip Berkas')
-@section('breadcrumb', 'Arsip Berkas')
+@section('title', 'Arsip Laporan')
+@section('breadcrumb', 'Arsip Laporan')
 
 @section('content')
 @php
@@ -10,22 +10,18 @@
 <div class="space-y-6">
     <div class="pb-4 kop-rule flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-            <h1 class="page-title">Repositori Arsip Berkas BPMP</h1>
-            <p class="mt-1 text-sm text-[#475569]">Pencarian terstruktur berkas internal dan laporan resmi dengan kode penamaan standar.</p>
+            <h1 class="page-title">Arsip Laporan BPMP</h1>
+            <p class="mt-1 text-sm text-[#475569]">Daftar laporan resmi yang telah disahkan dan disimpan dalam repositori.</p>
         </div>
-        <a href="{{ route('arsip.create') }}" class="btn btn-primary shrink-0">Unggah Berkas Arsip</a>
     </div>
 
-    <form method="GET" action="{{ route('arsip.index') }}" class="panel p-4 space-y-3" aria-label="Pencarian dan filter arsip">
+    <form method="GET" action="{{ route('arsip.index') }}" data-ajax-filter="arsips" class="panel p-4 space-y-3" aria-label="Pencarian dan filter arsip laporan">
         <div class="flex flex-col sm:flex-row gap-2.5">
             <div class="flex-1">
-                <label for="q" class="sr-only">Kata kunci arsip</label>
-                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Cari judul, kode berkas, deskripsi, atau nama file sistem..." class="input-field">
+                <label for="q" class="sr-only">Kata kunci laporan</label>
+                <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Cari judul atau kode laporan..." class="input-field">
             </div>
-            <button type="submit" class="btn btn-primary">Cari Arsip</button>
-            @if(array_filter($filters))
-                <a href="{{ route('arsip.index') }}" class="btn btn-secondary">Reset Filter</a>
-            @endif
+            <a href="{{ route('arsip.index') }}" data-filter-reset="arsips" class="btn btn-secondary">Reset Filter</a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -59,7 +55,7 @@
                 </select>
             </div>
             <div>
-                <label for="ext" class="block text-xs font-medium text-[#475569] mb-1">Tipe Berkas</label>
+                <label for="ext" class="block text-xs font-medium text-[#475569] mb-1">Format Laporan</label>
                 <select id="ext" name="ext" class="input-field text-sm">
                     <option value="">Semua Tipe</option>
                     @foreach(['pdf' => 'PDF', 'docx' => 'DOCX', 'xlsx' => 'XLSX', 'pptx' => 'PPTX'] as $extVal => $extLabel)
@@ -78,20 +74,17 @@
         </div>
     </form>
 
+    <div data-ajax-list="arsips" class="space-y-4">
     @if($arsips->isEmpty())
         @if(array_filter($filters))
             <x-ui.empty-state
-                title="Tidak ada arsip yang sesuai filter"
-                description="Coba ubah kata kunci pencarian atau bersihkan filter kategori dan periode untuk menampilkan seluruh berkas."
-                actionLabel="Reset Semua Filter"
-                :actionUrl="route('arsip.index')"
+                title="Tidak ada laporan yang sesuai filter"
+                description="Ubah kriteria pencarian atau gunakan Reset Filter untuk melihat seluruh laporan terarsip."
             />
         @else
             <x-ui.empty-state
-                title="Repositori arsip masih kosong"
-                description="Unggah berkas surat, dokumen administrasi, atau sahkan laporan kegiatan agar tersimpan terstruktur di sini."
-                actionLabel="Unggah Berkas Pertama"
-                :actionUrl="route('arsip.create')"
+                title="Belum ada laporan terarsip"
+                description="Laporan resmi akan muncul di sini setelah disahkan."
             />
         @endif
     @else
@@ -100,8 +93,8 @@
                 <table class="ledger-table">
                     <thead>
                         <tr>
-                            <th>Kode Berkas</th>
-                            <th>Judul &amp; Nama Sistem</th>
+                            <th>Kode Laporan</th>
+                            <th>Judul Laporan &amp; Nama File</th>
                             <th>Kategori</th>
                             <th>Periode</th>
                             <th>Ukuran</th>
@@ -122,7 +115,7 @@
                                     <p class="font-code text-xs text-[#475569] mt-0.5 break-all">{{ $arsip->file_name_sistem }}</p>
                                     @if($arsip->laporan_id)
                                         <span class="inline-block mt-1 px-1.5 py-0.5 rounded-[4px] bg-[#F0FDF4] border border-[#BBF7D0] text-[11px] font-medium text-[#166534]">
-                                            Arsip Resmi Laporan
+                                            Laporan Resmi
                                         </span>
                                     @endif
                                 </td>
@@ -146,8 +139,8 @@
                 </table>
             </div>
         </div>
-
-        <div>{{ $arsips->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$arsips" />
+    </div>
 </div>
 @endsection

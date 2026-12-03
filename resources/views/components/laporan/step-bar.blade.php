@@ -2,27 +2,36 @@
 
 @php
     $steps = [
-        ['key' => 'utama', 'num' => '1', 'label' => 'Laporan Utama', 'url' => route('laporan.edit', $laporan)],
-        ['key' => 'rapat-rutin', 'num' => '2', 'label' => 'Rapat Rutin', 'url' => route('laporan.lampiran.rapat-rutin', $laporan)],
-        ['key' => 'rapat-tidak-rutin', 'num' => '3', 'label' => 'Rapat Tidak Rutin', 'url' => route('laporan.lampiran.rapat-tidak-rutin', $laporan)],
-        ['key' => 'monev', 'num' => '4', 'label' => 'Monev', 'url' => route('laporan.lampiran.monev', $laporan)],
-        ['key' => 'biodata', 'num' => '5', 'label' => 'Biodata Peserta', 'url' => route('laporan.lampiran.biodata', $laporan)],
-        ['key' => 'dokumen', 'num' => '6', 'label' => 'Dokumen Upload', 'url' => route('laporan.lampiran.dokumen', $laporan)],
-        ['key' => 'ringkasan', 'num' => '7', 'label' => 'Pratinjau & Kirim', 'url' => route('laporan.show', $laporan)],
+        ['key' => 'utama', 'label' => 'Laporan Utama', 'url' => route('laporan.edit', $laporan)],
     ];
+    $lampiranTypes = \App\Models\LampiranType::whereIn('slug', $laporan->lampiran_types ?? [])
+        ->orderBy('sort_order')
+        ->get();
+    foreach ($lampiranTypes as $type) {
+        if (in_array($type->slug, $laporan->lampiran_types ?? [], true)) {
+            $steps[] = [
+                'key' => $type->slug,
+                'label' => $type->label,
+                'url' => $type->external
+                    ? route('laporan.lampiran.biodata', $laporan)
+                    : route('laporan.lampiran.dynamic', [$laporan, $type->slug]),
+            ];
+        }
+    }
+    $steps[] = ['key' => 'ringkasan', 'label' => 'Pratinjau & Kirim', 'url' => route('laporan.show', $laporan)];
 @endphp
 
 <div class="mb-6 space-y-3">
     <nav aria-label="Tahapan penyusunan laporan" class="panel p-2 overflow-x-auto">
         <ol class="flex items-center gap-1.5 min-w-max">
-            @foreach($steps as $step)
+            @foreach($steps as $index => $step)
                 @php $active = $current === $step['key']; @endphp
                 <li>
                     <a href="{{ $step['url'] }}"
                        aria-current="{{ $active ? 'step' : 'false' }}"
                        class="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-[6px] text-xs font-medium transition-colors {{ $active ? 'bg-[#1B4F72] text-white' : 'text-[#334155] hover:bg-[#F1F5F9]' }}">
                         <span class="font-code px-1.5 py-0.5 rounded-[4px] {{ $active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#475569]' }}">
-                            {{ $step['num'] }}
+                           {{ $index + 1 }}
                         </span>
                         <span>{{ $step['label'] }}</span>
                     </a>

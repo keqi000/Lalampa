@@ -19,6 +19,7 @@ class ArsipService
     public function search(array $filters, int $perPage = 15): LengthAwarePaginator
     {
         $query = Arsip::with(['kategori.parent', 'user', 'laporan'])
+            ->whereNotNull('laporan_id')
             ->search($filters['q'] ?? null);
 
         if (! empty($filters['kategori_id'])) {

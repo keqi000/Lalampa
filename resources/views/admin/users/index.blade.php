@@ -13,7 +13,7 @@
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary shrink-0">Daftarkan Pegawai Baru</a>
     </div>
 
-    <form method="GET" action="{{ route('admin.users.index') }}" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <form method="GET" action="{{ route('admin.users.index') }}" data-ajax-filter="admin-users" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
         <div class="flex-1">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Pegawai</label>
             <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Nama, email, NIP, atau unit kerja..." class="input-field">
@@ -27,9 +27,10 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ route('admin.users.index') }}" data-filter-reset="admin-users" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="admin-users" class="space-y-4">
     <div class="panel overflow-hidden">
         <div class="overflow-x-auto">
             <table class="ledger-table">
@@ -83,6 +84,7 @@
         </div>
     </div>
 
-    <div>{{ $users->links() }}</div>
+    <x-ui.pagination :paginator="$users" />
+    </div>
 </div>
 @endsection

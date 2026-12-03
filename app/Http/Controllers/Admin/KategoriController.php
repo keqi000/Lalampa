@@ -16,11 +16,15 @@ class KategoriController extends Controller
     public function index(): View
     {
         $kategoris = Kategori::with('parent')
-            ->withCount(['arsips', 'panduans', 'laporans'])
+            ->withCount('laporans')
+            ->where('untuk_laporan', true)
             ->ordered()
             ->get();
 
-        $parents = Kategori::whereNull('parent_id')->ordered()->get();
+        $parents = Kategori::whereNull('parent_id')
+            ->where('untuk_laporan', true)
+            ->ordered()
+            ->get();
 
         return view('admin.kategori.index', compact('kategoris', 'parents'));
     }
@@ -40,6 +44,7 @@ class KategoriController extends Controller
             'deskripsi' => $validated['deskripsi'] ?? null,
             'parent_id' => $validated['parent_id'] ?: null,
             'urutan' => (int) ($validated['urutan'] ?? 0),
+            'untuk_laporan' => true,
         ]);
 
         AuditLog::record('admin.kategori.create', $kategori, "Menambah kategori {$kategori->kode} ({$kategori->nama})", $request->user()->id);
@@ -49,6 +54,8 @@ class KategoriController extends Controller
 
     public function update(StoreKategoriRequest $request, Kategori $kategori): RedirectResponse
     {
+        abort_unless($kategori->untuk_laporan, 404);
+
         $validated = $request->validated();
 
         $kategori->update([
@@ -66,6 +73,8 @@ class KategoriController extends Controller
 
     public function destroy(Request $request, Kategori $kategori): RedirectResponse
     {
+        abort_unless($kategori->untuk_laporan, 404);
+
         if ($kategori->arsips()->exists() || $kategori->panduans()->exists() || $kategori->laporans()->exists() || $kategori->children()->exists()) {
             return back()->withErrors(['kategori' => 'Kategori masih dipakai oleh berkas, laporan, panduan, atau sub-kategori sehingga tidak dapat dihapus.']);
         }

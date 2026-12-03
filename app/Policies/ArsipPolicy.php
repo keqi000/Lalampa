@@ -19,7 +19,7 @@ class ArsipPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active;
+        return $user->is_active && $user->role === 'pembuat';
     }
 
     public function update(User $user, Arsip $arsip): bool

@@ -19,7 +19,7 @@ class PanduanPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active;
+        return $user->is_active && $user->role === 'pembuat';
     }
 
     public function update(User $user, Panduan $panduan): bool

@@ -4,6 +4,7 @@ namespace Tests\Feature\Arsip;
 
 use App\Models\Arsip;
 use App\Models\Kategori;
+use App\Models\Laporan;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,10 +45,45 @@ class ArsipFlowTest extends TestCase
         $this->assertStringStartsWith('BPMP_ARK_SuratEdaranEvaluasiMutu_2026-12_001', $arsip->file_name_sistem);
         Storage::disk('arsip')->assertExists($arsip->file_path);
 
+        $laporan = Laporan::create([
+            'kode_laporan' => 'BPMP/LAP/2026/12/001',
+            'judul' => 'Laporan Evaluasi Mutu',
+            'jenis_laporan' => 'Laporan Kegiatan',
+            'kategori_id' => Kategori::where('kode', 'LAP')->firstOrFail()->id,
+            'pembuat_id' => $user->id,
+            'pendahuluan' => 'Pendahuluan laporan.',
+            'tujuan' => 'Tujuan laporan.',
+            'pelaksanaan' => 'Pelaksanaan laporan.',
+            'hasil' => 'Hasil laporan.',
+            'kesimpulan' => 'Kesimpulan laporan.',
+            'tanggal_laporan' => '2026-12-03',
+            'tahun' => 2026,
+            'bulan' => 12,
+            'status' => 'disetujui',
+        ]);
+        $reportArchive = Arsip::create([
+            'kode_berkas' => 'BPMP/LAP/2026/12/001',
+            'judul' => 'Laporan Evaluasi Mutu',
+            'kategori_id' => $laporan->kategori_id,
+            'user_id' => $user->id,
+            'laporan_id' => $laporan->id,
+            'file_path' => '2026/12/laporan.pdf',
+            'file_name_original' => 'laporan.pdf',
+            'file_name_sistem' => 'BPMP_LAP_EvaluasiMutu_2026-12_001.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 2048,
+            'tahun' => 2026,
+            'bulan' => 12,
+        ]);
+
         $this->actingAs($user)
             ->get(route('arsip.index', ['q' => 'Evaluasi Mutu']))
             ->assertOk()
-            ->assertSee('BPMP/ARK/2026/12/001');
+            ->assertSee('Arsip Laporan BPMP')
+            ->assertSee('data-ajax-filter="arsips"', false)
+            ->assertSee('data-filter-reset="arsips"', false)
+            ->assertSee($reportArchive->kode_berkas)
+            ->assertDontSee('Surat Edaran Evaluasi Mutu');
 
         $this->actingAs($user)
             ->get(route('arsip.download', $arsip))

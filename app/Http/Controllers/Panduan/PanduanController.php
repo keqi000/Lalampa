@@ -28,6 +28,8 @@ class PanduanController extends Controller
         $status = $request->query('status');
         $q = trim((string) $request->query('q', ''));
         $scope = $request->query('scope', $user->role === 'pembuat' ? 'saya' : 'semua');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $panduans = Panduan::with(['kategori', 'pembuat', 'verifikator'])
             ->withCount('laporans')
@@ -40,7 +42,7 @@ class PanduanController extends Controller
                     ->orWhere('file_name_sistem', 'like', $like);
             }))
             ->orderByDesc('created_at')
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('panduan.index', compact('panduans', 'status', 'q', 'scope'));

@@ -16,6 +16,7 @@ class Laporan extends Model
     protected $fillable = [
         'kode_laporan',
         'panduan_id',
+        'lampiran_types',
         'judul',
         'jenis_laporan',
         'kategori_id',
@@ -45,6 +46,7 @@ class Laporan extends Model
         return [
             'biodata_link_active' => 'boolean',
             'biodata_link_expires_at' => 'datetime',
+            'lampiran_types' => 'array',
             'tanggal_laporan' => 'date',
             'tahun' => 'integer',
             'bulan' => 'integer',
@@ -102,6 +104,11 @@ class Laporan extends Model
     public function lampiranDokumens(): HasMany
     {
         return $this->hasMany(LampiranDokumen::class)->orderBy('urutan')->orderBy('id');
+    }
+
+    public function lampiranEntries(): HasMany
+    {
+        return $this->hasMany(LampiranEntry::class)->with('type')->orderBy('created_at');
     }
 
     public function persetujuans(): HasMany

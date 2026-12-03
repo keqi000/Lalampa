@@ -90,7 +90,7 @@
 
         <div class="pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
             <button type="submit" class="btn btn-primary">Simpan Lampiran Monev</button>
-            <a href="{{ route('laporan.lampiran.biodata', $laporan) }}" class="btn btn-secondary">Lanjut ke Biodata Peserta</a>
+            <x-laporan.next-lampiran :laporan="$laporan" current="monev" />
         </div>
     </form>
 

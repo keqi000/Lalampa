@@ -7,6 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="login-url" content="{{ route('login') }}">
     <title>@yield('title', 'Panel Admin') | BPMP Arsip & Laporan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,10 +65,11 @@
                             $adminNav = [
                                 ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'label' => 'Ringkasan Sistem'],
                                 ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Manajemen Pengguna'],
-                                ['route' => 'admin.kategori.index', 'pattern' => 'admin.kategori.*', 'label' => 'Kategori Berkas'],
+                                ['route' => 'admin.kategori.index', 'pattern' => 'admin.kategori.*', 'label' => 'Kategori Laporan'],
                                 ['route' => 'admin.instrumen.index', 'pattern' => 'admin.instrumen.*', 'label' => 'Instrumen Review SPI'],
                                 ['route' => 'admin.arsip.index', 'pattern' => 'admin.arsip.*', 'label' => 'Kelola Semua Arsip'],
                                 ['route' => 'admin.laporan.index', 'pattern' => 'admin.laporan.*', 'label' => 'Monitor Laporan'],
+                                ['route' => 'admin.lampiran-types.index', 'pattern' => 'admin.lampiran-types.*', 'label' => 'Jenis & Isi Lampiran'],
                                 ['route' => 'admin.konfigurasi.index', 'pattern' => 'admin.konfigurasi.*', 'label' => 'Konfigurasi Sistem'],
                                 ['route' => 'admin.audit-log.index', 'pattern' => 'admin.audit-log.*', 'label' => 'Audit Log'],
                             ];

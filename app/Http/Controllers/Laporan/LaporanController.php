@@ -7,6 +7,7 @@ use App\Http\Requests\Laporan\StoreLaporanRequest;
 use App\Http\Requests\Laporan\UpdateLaporanRequest;
 use App\Models\AuditLog;
 use App\Models\Kategori;
+use App\Models\LampiranType;
 use App\Models\Laporan;
 use App\Models\Panduan;
 use App\Services\LaporanService;
@@ -17,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -36,6 +38,8 @@ class LaporanController extends Controller
         $status = $request->query('status');
         $q = trim((string) $request->query('q', ''));
         $scope = $request->query('scope', 'saya');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $laporans = Laporan::with(['kategori', 'panduan', 'pembuat'])
             ->withCount([
@@ -50,7 +54,7 @@ class LaporanController extends Controller
                     ->orWhere('kode_laporan', 'like', $like);
             }))
             ->orderByDesc('updated_at')
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('laporan.index', compact('laporans', 'status', 'q', 'scope'));
@@ -60,7 +64,7 @@ class LaporanController extends Controller
     {
         $this->authorize('create', Laporan::class);
 
-        $kategoris = Kategori::with('parent')->ordered()->get();
+        $kategoris = Kategori::with('parent')->where('untuk_laporan', true)->ordered()->get();
         $panduans = Panduan::with('kategori')
             ->approved()
             ->orderByDesc('verified_at')
@@ -71,7 +75,9 @@ class LaporanController extends Controller
             $selectedPanduan = $panduans->firstWhere('id', (int) $request->query('panduan_id'));
         }
 
-        return view('laporan.create', compact('kategoris', 'panduans', 'selectedPanduan'));
+        $lampiranTypes = LampiranType::where('is_active', true)->orderBy('sort_order')->orderBy('label')->get();
+
+        return view('laporan.create', compact('kategoris', 'panduans', 'selectedPanduan', 'lampiranTypes'));
     }
 
     public function store(StoreLaporanRequest $request): RedirectResponse
@@ -80,10 +86,16 @@ class LaporanController extends Controller
 
         $laporan = $this->laporanService->create($request->validated(), $request->user());
 
+        if ($request->input('after_save') === 'lampiran' && $route = $this->firstLampiranRoute($laporan)) {
+            return redirect()
+                ->to($route)
+                ->with('status', "Draft laporan {$laporan->kode_laporan} tersimpan. Lanjutkan melengkapi lampiran.");
+        }
+
         if ($request->input('after_save') === 'lampiran') {
             return redirect()
-                ->route('laporan.lampiran.rapat-rutin', $laporan)
-                ->with('status', "Draft laporan {$laporan->kode_laporan} tersimpan. Lanjutkan melengkapi lampiran.");
+                ->route('laporan.show', $laporan)
+                ->with('status', "Draft laporan {$laporan->kode_laporan} tersimpan tanpa lampiran tambahan.");
         }
 
         return redirect()
@@ -103,6 +115,7 @@ class LaporanController extends Controller
             'lampiranMonevs',
             'lampiranBiodatas.verifikator',
             'lampiranDokumens.uploader',
+            'lampiranEntries.type',
             'persetujuans.reviewer',
             'persetujuans.instrumenResults.instrumenReview',
             'arsip',
@@ -112,8 +125,9 @@ class LaporanController extends Controller
             ->where('tahap', 1)
             ->sortByDesc('reviewed_at')
             ->first();
+        $biodataType = LampiranType::where('slug', 'biodata')->firstOrFail();
 
-        return view('laporan.show', compact('laporan', 'latestSpi'));
+        return view('laporan.show', compact('laporan', 'latestSpi', 'biodataType'));
     }
 
     public function edit(Laporan $laporan): View
@@ -121,11 +135,16 @@ class LaporanController extends Controller
         $this->authorize('update', $laporan);
 
         $laporan->load(['panduan', 'persetujuans.reviewer', 'persetujuans.instrumenResults.instrumenReview']);
-        $kategoris = Kategori::with('parent')->ordered()->get();
+        $kategoris = Kategori::with('parent')->where('untuk_laporan', true)->ordered()->get();
         $panduans = Panduan::with('kategori')->approved()->orderByDesc('verified_at')->get();
         $latestRevision = $laporan->persetujuans->where('aksi', 'revisi')->sortByDesc('reviewed_at')->first();
+        $lampiranTypes = LampiranType::where('is_active', true)
+            ->orWhereIn('slug', $laporan->lampiran_types ?? [])
+            ->orderBy('sort_order')
+            ->orderBy('label')
+            ->get();
 
-        return view('laporan.edit', compact('laporan', 'kategoris', 'panduans', 'latestRevision'));
+        return view('laporan.edit', compact('laporan', 'kategoris', 'panduans', 'latestRevision', 'lampiranTypes'));
     }
 
     public function update(UpdateLaporanRequest $request, Laporan $laporan): RedirectResponse
@@ -134,10 +153,16 @@ class LaporanController extends Controller
 
         $this->laporanService->update($laporan, $request->validated(), $request->user(), false);
 
+        if ($request->input('after_save') === 'lampiran' && $route = $this->firstLampiranRoute($laporan)) {
+            return redirect()
+                ->to($route)
+                ->with('status', 'Perubahan laporan tersimpan. Lanjutkan ke tahap lampiran.');
+        }
+
         if ($request->input('after_save') === 'lampiran') {
             return redirect()
-                ->route('laporan.lampiran.rapat-rutin', $laporan)
-                ->with('status', 'Perubahan laporan tersimpan. Lanjutkan ke tahap lampiran.');
+                ->route('laporan.show', $laporan)
+                ->with('status', 'Perubahan laporan tersimpan tanpa lampiran tambahan.');
         }
 
         return redirect()
@@ -148,6 +173,10 @@ class LaporanController extends Controller
     public function autosave(Request $request, Laporan $laporan): JsonResponse
     {
         $this->authorize('update', $laporan);
+
+        $request->validate([
+            'kategori_id' => ['sometimes', 'required', Rule::exists('kategoris', 'id')->where('untuk_laporan', true)],
+        ]);
 
         $data = $request->only([
             'panduan_id',
@@ -230,5 +259,20 @@ class LaporanController extends Controller
         return redirect()
             ->route('laporan.index')
             ->with('status', "Laporan {$kode} berhasil dihapus.");
+    }
+
+    private function firstLampiranRoute(Laporan $laporan): ?string
+    {
+        $type = LampiranType::whereIn('slug', $laporan->lampiran_types ?? [])
+            ->orderBy('sort_order')
+            ->first();
+
+        if (! $type) {
+            return null;
+        }
+
+        return $type->external
+            ? route('laporan.lampiran.biodata', $laporan)
+            : route('laporan.lampiran.dynamic', [$laporan, $type->slug]);
     }
 }

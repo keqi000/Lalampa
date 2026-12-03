@@ -13,15 +13,18 @@
 
     <div class="flex items-center gap-2 border-b border-[#E2E8F0]">
         <a href="{{ route('persetujuan.index', ['tab' => 'antrian']) }}"
+           data-ajax-filter-link="persetujuan-laporans" data-filter-tab-group="persetujuan" data-filter-tab-query="tab" data-filter-tab-default="antrian" data-filter-tab-value="antrian"
            class="px-4 py-2.5 text-sm font-medium border-b-2 {{ $tab === 'antrian' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]' }}">
             Menunggu Review ({{ $antrianCount }})
         </a>
         <a href="{{ route('persetujuan.index', ['tab' => 'riwayat']) }}"
+           data-ajax-filter-link="persetujuan-laporans" data-filter-tab-group="persetujuan" data-filter-tab-query="tab" data-filter-tab-default="antrian" data-filter-tab-value="riwayat"
            class="px-4 py-2.5 text-sm font-medium border-b-2 {{ $tab !== 'antrian' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]' }}">
             Riwayat Telaah Saya
         </a>
     </div>
 
+    <div data-ajax-list="persetujuan-laporans" class="space-y-4">
     @if($laporans->isEmpty())
         <x-ui.empty-state
             :title="$tab === 'antrian' ? 'Tidak ada laporan menunggu review Anda' : 'Belum ada riwayat telaah'"
@@ -63,7 +66,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $laporans->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$laporans" />
+    </div>
 </div>
 @endsection

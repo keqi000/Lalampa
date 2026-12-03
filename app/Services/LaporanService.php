@@ -29,6 +29,7 @@ class LaporanService
         $laporan = Laporan::create([
             'kode_laporan' => $kode,
             'panduan_id' => $panduanId,
+            'lampiran_types' => $data['lampiran_types'] ?? [],
             'judul' => $data['judul'],
             'jenis_laporan' => $data['jenis_laporan'],
             'kategori_id' => $kategori->id,
@@ -66,6 +67,7 @@ class LaporanService
 
         $laporan->update([
             'panduan_id' => $panduanId,
+            'lampiran_types' => $data['lampiran_types'] ?? $laporan->lampiran_types ?? [],
             'judul' => $data['judul'] ?? $laporan->judul,
             'jenis_laporan' => $data['jenis_laporan'] ?? $laporan->jenis_laporan,
             'kategori_id' => $data['kategori_id'] ?? $laporan->kategori_id,

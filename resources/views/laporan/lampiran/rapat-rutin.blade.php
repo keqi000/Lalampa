@@ -10,13 +10,12 @@
         <h1 class="page-title mt-1">Lampiran Rapat Rutin</h1>
     </div>
 
-    <x-laporan.step-bar :laporan="$laporan" current="rapat-rutin" />
+    <x-laporan.step-bar :laporan="$laporan" current="rapat_rutin" />
 
     @include('laporan.lampiran._rapat-form', [
         'title' => 'Rapat Rutin',
         'storeRoute' => route('laporan.lampiran.rapat-rutin.store', $laporan),
-        'nextRoute' => route('laporan.lampiran.rapat-tidak-rutin', $laporan),
-        'nextLabel' => 'Rapat Tidak Rutin',
+        'nextType' => 'rapat_rutin',
     ])
 </div>
 @endsection

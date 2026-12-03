@@ -27,7 +27,7 @@ class LaporanPolicy
 
     public function create(User $user): bool
     {
-        return $user->is_active;
+        return $user->is_active && $user->role === 'pembuat';
     }
 
     public function update(User $user, Laporan $laporan): bool

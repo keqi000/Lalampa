@@ -16,12 +16,13 @@
         </div>
     </div>
 
-    <form method="GET" action="{{ route('admin.arsip.index') }}" class="panel p-4 flex gap-2.5">
+    <form method="GET" action="{{ route('admin.arsip.index') }}" data-ajax-filter="admin-arsips" class="panel p-4 flex gap-2.5">
         @if($trashed)<input type="hidden" name="trashed" value="1">@endif
         <input name="q" type="search" value="{{ $q }}" placeholder="Cari kode berkas, judul, atau nama file..." class="input-field flex-1" aria-label="Cari arsip">
-        <button type="submit" class="btn btn-primary">Cari</button>
+        <a href="{{ route('admin.arsip.index', $trashed ? ['trashed' => 1] : []) }}" data-filter-reset="admin-arsips" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="admin-arsips" class="space-y-4">
     @if($arsips->isEmpty())
         <x-ui.empty-state
             :title="$trashed ? 'Tidak ada berkas di tempat sampah' : 'Belum ada berkas arsip'"
@@ -82,8 +83,9 @@
                 </table>
             </div>
         </div>
-        <div>{{ $arsips->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$arsips" />
+    </div>
 
     <div x-show="editing !== null" x-cloak role="dialog" aria-modal="true" aria-labelledby="edit-arsip-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50">
         <div @click.outside="editing = null" class="w-full max-w-lg bg-white rounded-[8px] border border-[#CBD5E1] shadow-[0_10px_25px_rgba(15,23,42,0.12)] p-6 space-y-4">

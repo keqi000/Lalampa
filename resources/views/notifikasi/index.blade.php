@@ -18,6 +18,7 @@
         @endif
     </div>
 
+    <div data-ajax-list="notifications" class="space-y-4">
     @if($notifications->isEmpty())
         <x-ui.empty-state
             title="Belum ada notifikasi masuk"
@@ -47,7 +48,8 @@
             @endforeach
         </div>
 
-        <div>{{ $notifications->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$notifications" />
+    </div>
 </div>
 @endsection

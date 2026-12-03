@@ -75,7 +75,7 @@
         </section>
     </div>
 
-    <section class="panel overflow-hidden">
+    <section class="panel overflow-hidden" data-ajax-list="admin-dashboard-audit">
         <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
             <h2 class="text-base font-semibold text-[#0F172A]">Aktivitas Audit Terbaru</h2>
             <a href="{{ route('admin.audit-log.index') }}" class="text-xs link-action">Lihat seluruh audit log</a>
@@ -108,6 +108,9 @@
                 </table>
             </div>
         @endif
+        <div class="p-4 border-t border-[#E2E8F0]">
+            <x-ui.pagination :paginator="$recentLogs" />
+        </div>
     </section>
 </div>
 @endsection

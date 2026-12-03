@@ -1,18 +1,18 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Kategori')
-@section('breadcrumb', 'Kategori Berkas')
+@section('title', 'Kategori Laporan')
+@section('breadcrumb', 'Kategori Laporan')
 
 @section('content')
 <div class="space-y-6" x-data="{ editing: null }" @keydown.escape.window="editing = null">
     <div class="pb-4 kop-rule">
-        <h1 class="page-title">Kategori &amp; Kode Singkatan Berkas</h1>
-        <p class="mt-1 text-sm text-[#475569]">Kode kategori digunakan secara otomatis pada generator kode berkas dan nama file sistem BPMP.</p>
+        <h1 class="page-title">Kategori Laporan</h1>
+        <p class="mt-1 text-sm text-[#475569]">Atur kategori yang dapat dipilih pembuat saat menyusun laporan. Kategori ini juga digunakan pada arsip laporan resmi.</p>
     </div>
 
     <form method="POST" action="{{ route('admin.kategori.store') }}" class="panel p-5 space-y-4">
         @csrf
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-[#1B4F72]">Tambah Kategori Baru</h2>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-[#1B4F72]">Tambah Kategori Laporan</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="lg:col-span-2">
                 <label for="nama" class="block text-xs font-medium text-[#475569] mb-1">Nama Kategori <span class="text-[#991B1B]">*</span></label>
@@ -68,7 +68,7 @@
                                 @endif
                             </td>
                             <td class="font-code text-xs text-[#475569] whitespace-nowrap">
-                                {{ $kat->arsips_count }} arsip · {{ $kat->panduans_count }} panduan · {{ $kat->laporans_count }} laporan
+                                {{ $kat->laporans_count }} laporan
                             </td>
                             <td class="font-code text-xs">{{ $kat->urutan }}</td>
                             <td class="text-right whitespace-nowrap">

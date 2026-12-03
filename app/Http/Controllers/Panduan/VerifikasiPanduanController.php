@@ -19,6 +19,8 @@ class VerifikasiPanduanController extends Controller
     public function index(Request $request): View
     {
         $tab = $request->query('tab', 'menunggu');
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
 
         $menungguCount = Panduan::where('status', 'menunggu_kasubag')->count();
         $riwayatCount = Panduan::whereIn('status', ['disetujui', 'revisi', 'ditolak'])->count();
@@ -26,7 +28,7 @@ class VerifikasiPanduanController extends Controller
         $panduans = Panduan::with(['kategori', 'pembuat', 'verifikator'])
             ->when($tab === 'menunggu', fn ($q) => $q->where('status', 'menunggu_kasubag')->orderBy('created_at'))
             ->when($tab !== 'menunggu', fn ($q) => $q->whereIn('status', ['disetujui', 'revisi', 'ditolak'])->orderByDesc('verified_at'))
-            ->paginate(15)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('panduan.verifikasi', compact('panduans', 'tab', 'menungguCount', 'riwayatCount'));

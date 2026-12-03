@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Arsip ' . $arsip->kode_berkas)
-@section('breadcrumb', 'Arsip Berkas / ' . $arsip->kode_berkas)
+@section('breadcrumb', 'Arsip Laporan / ' . $arsip->kode_berkas)
 
 @section('content')
 <div class="space-y-6">

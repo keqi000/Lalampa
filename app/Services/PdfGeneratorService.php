@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Konfigurasi;
+use App\Models\LampiranType;
 use App\Models\Laporan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfInstance;
@@ -25,8 +26,10 @@ class PdfGeneratorService
             'lampiranMonevs',
             'lampiranBiodataDisetujui',
             'lampiranDokumens',
+            'lampiranEntries.type',
             'persetujuans.reviewer',
         ]);
+        $biodataType = LampiranType::where('slug', 'biodata')->firstOrFail();
 
         $konfig = [
             'kementerian' => Konfigurasi::getValue('instansi_kementerian', 'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'),
@@ -57,6 +60,7 @@ class PdfGeneratorService
 
         return Pdf::loadView('layouts.pdf', [
             'laporan' => $laporan,
+            'biodataType' => $biodataType,
             'konfig' => $konfig,
             'approvalSpi' => $approvalSpi,
             'approvalKasubag' => $approvalKasubag,

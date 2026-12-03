@@ -18,12 +18,14 @@ class Kategori extends Model
         'deskripsi',
         'parent_id',
         'urutan',
+        'untuk_laporan',
     ];
 
     protected function casts(): array
     {
         return [
             'urutan' => 'integer',
+            'untuk_laporan' => 'boolean',
         ];
     }
 

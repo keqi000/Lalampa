@@ -48,7 +48,7 @@
                 <span x-show="!submitting">Unggah ke Lampiran</span>
                 <span x-show="submitting" x-cloak>Mengunggah dokumen...</span>
             </button>
-            <a href="{{ route('laporan.show', $laporan) }}" class="btn btn-secondary">Lanjut ke Pratinjau &amp; Kirim Review</a>
+            <x-laporan.next-lampiran :laporan="$laporan" current="dokumen" />
         </div>
     </form>
 

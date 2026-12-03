@@ -7,6 +7,21 @@
 @php
     $pendingBiodata = $laporan->lampiranBiodatas->where('status_verifikasi', 'menunggu_verifikasi')->count();
     $approvedBiodata = $laporan->lampiranBiodatas->where('status_verifikasi', 'disetujui');
+    $selectedLampiran = $laporan->lampiran_types ?? [];
+    $selectedRapats = $laporan->lampiranRapats->filter(fn ($rapat) => in_array(
+        $rapat->jenis,
+        array_values(array_filter([
+            in_array('rapat_rutin', $selectedLampiran, true) ? 'rutin' : null,
+            in_array('rapat_tidak_rutin', $selectedLampiran, true) ? 'tidak_rutin' : null,
+        ])),
+        true
+    ));
+    $lampiranCount = ($laporan->panduan ? 1 : 0)
+        + $selectedRapats->count()
+        + (in_array('monev', $selectedLampiran, true) ? $laporan->lampiranMonevs->count() : 0)
+        + (in_array('biodata', $selectedLampiran, true) ? $approvedBiodata->count() : 0)
+        + (in_array('dokumen', $selectedLampiran, true) ? $laporan->lampiranDokumens->count() : 0)
+        + $laporan->lampiranEntries->count();
 @endphp
 <div class="space-y-6" x-data="{ tab: 'isi' }">
     <div class="pb-4 kop-rule flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -72,7 +87,7 @@
             <button type="button" role="tab" :aria-selected="(tab === 'lampiran').toString()" @click="tab = 'lampiran'"
                     :class="tab === 'lampiran' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]'"
                     class="px-4 py-2.5 text-sm font-medium border-b-2">
-                Lampiran ({{ ($laporan->panduan ? 1 : 0) + $laporan->lampiranRapats->count() + $laporan->lampiranMonevs->count() + $approvedBiodata->count() + $laporan->lampiranDokumens->count() }})
+                Lampiran ({{ $lampiranCount }})
             </button>
             <button type="button" role="tab" :aria-selected="(tab === 'checklist').toString()" @click="tab = 'checklist'"
                     :class="tab === 'checklist' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]'"
@@ -154,13 +169,14 @@
             @endif
         </section>
 
+        @if($selectedRapats->isNotEmpty())
         <section class="panel p-5">
-            <h2 class="text-sm font-semibold text-[#0F172A] mb-3">B. Berita Acara Rapat ({{ $laporan->lampiranRapats->count() }})</h2>
-            @if($laporan->lampiranRapats->isEmpty())
+            <h2 class="text-sm font-semibold text-[#0F172A] mb-3">B. Berita Acara Rapat ({{ $selectedRapats->count() }})</h2>
+            @if($selectedRapats->isEmpty())
                 <p class="text-sm text-[#475569]">Tidak ada lampiran berita acara rapat.</p>
             @else
                 <div class="space-y-3">
-                    @foreach($laporan->lampiranRapats as $rapat)
+                    @foreach($selectedRapats as $rapat)
                         <div class="rounded-[6px] border border-[#E2E8F0] p-4 space-y-1.5 text-sm">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="font-semibold text-[#0F172A]">{{ $rapat->jenisLabel() }} (<span class="font-code text-xs">{{ $rapat->kode_lampiran }}</span>)</span>
@@ -174,7 +190,9 @@
                 </div>
             @endif
         </section>
+        @endif
 
+        @if(in_array('monev', $selectedLampiran, true) && $laporan->lampiranMonevs->isNotEmpty())
         <section class="panel p-5">
             <h2 class="text-sm font-semibold text-[#0F172A] mb-3">C. Monitoring &amp; Evaluasi ({{ $laporan->lampiranMonevs->count() }})</h2>
             @if($laporan->lampiranMonevs->isEmpty())
@@ -194,39 +212,55 @@
                 </div>
             @endif
         </section>
+        @endif
 
+        @if(in_array('biodata', $selectedLampiran, true))
         <section class="panel p-5">
             <h2 class="text-sm font-semibold text-[#0F172A] mb-3">D. Biodata Peserta Terverifikasi ({{ $approvedBiodata->count() }} disetujui dari {{ $laporan->lampiranBiodatas->count() }} masuk)</h2>
             @if($approvedBiodata->isEmpty())
                 <p class="text-sm text-[#475569]">Belum ada biodata peserta berstatus disetujui untuk dicetak pada lampiran PDF.</p>
             @else
-                <div class="overflow-x-auto">
-                    <table class="ledger-table">
-                        <thead>
-                            <tr>
-                                <th>Nama Lengkap</th>
-                                <th>NIP / NIK</th>
-                                <th>Jabatan</th>
-                                <th>Instansi</th>
-                                <th>Peran</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($approvedBiodata as $bio)
-                                <tr>
-                                    <td class="font-medium text-sm">{{ $bio->nama_lengkap }}</td>
-                                    <td class="font-code text-xs">{{ $bio->nip_nik ?: '-' }}</td>
-                                    <td class="text-xs text-[#334155]">{{ $bio->jabatan }}</td>
-                                    <td class="text-xs text-[#334155]">{{ $bio->unit_kerja_instansi }}</td>
-                                    <td class="text-xs text-[#334155]">{{ $bio->peran_kegiatan ?: 'Peserta' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="space-y-3">
+                    @foreach($approvedBiodata as $bio)
+                        @php $fields = $bio->field_schema ?: $biodataType->fields; @endphp
+                        <article class="rounded-[6px] border border-[#E2E8F0] p-4">
+                            <h3 class="text-sm font-semibold text-[#0F172A]">{{ $bio->fieldValue('nama_lengkap') }}</h3>
+                            <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                @foreach($fields as $field)
+                                    @php $value = $bio->fieldValue($field['key']); @endphp
+                                    <div>
+                                        <dt class="text-xs font-medium text-[#475569]">{{ $field['label'] }}</dt>
+                                        <dd class="text-xs text-[#334155] whitespace-pre-line">
+                                            @if($field['type'] === 'repeater' && is_array($value))
+                                                @foreach($value as $rowIndex => $row)
+                                                    <p>
+                                                        @foreach($field['fields'] as $child)
+                                                            @if($child['type'] === 'file' && is_array($row[$child['key']] ?? null) && isset($row[$child['key']]['name']))
+                                                                <a class="link-action" href="{{ route('laporan.lampiran.biodata.file', [$laporan, $bio, $field['key'] . '.' . $rowIndex . '.' . $child['key']]) }}">{{ $row[$child['key']]['name'] }}</a>
+                                                            @else
+                                                                {{ app(\App\Services\LampiranFieldService::class)->valueForDisplay($row[$child['key']] ?? null) }}
+                                                            @endif
+                                                            @if(! $loop->last) · @endif
+                                                        @endforeach
+                                                    </p>
+                                                @endforeach
+                                            @elseif($field['type'] === 'file' && is_array($value) && isset($value['name']))
+                                                <a class="link-action" href="{{ route('laporan.lampiran.biodata.file', [$laporan, $bio, $field['key']]) }}">{{ $value['name'] }}</a>
+                                            @else
+                                                {{ app(\App\Services\LampiranFieldService::class)->valueForDisplay($value) ?: '-' }}
+                                            @endif
+                                        </dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        </article>
+                    @endforeach
                 </div>
             @endif
         </section>
+        @endif
 
+        @if(in_array('dokumen', $selectedLampiran, true) && $laporan->lampiranDokumens->isNotEmpty())
         <section class="panel p-5">
             <h2 class="text-sm font-semibold text-[#0F172A] mb-3">E. Dokumen Pendukung Upload (SPD, SPT, dll.) ({{ $laporan->lampiranDokumens->count() }})</h2>
             @if($laporan->lampiranDokumens->isEmpty())
@@ -262,6 +296,45 @@
                 </div>
             @endif
         </section>
+        @endif
+
+        @foreach($laporan->lampiranEntries as $entry)
+            @if(in_array($entry->type->slug, $selectedLampiran, true))
+                <section class="panel p-5">
+                    <h2 class="text-sm font-semibold text-[#0F172A] mb-3">{{ $entry->type->label }}</h2>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach($entry->field_schema ?: $entry->type->fields as $field)
+                            @php $value = $entry->values[$field['key']] ?? null; @endphp
+                            <div>
+                                <dt class="text-xs font-medium text-[#475569]">{{ $field['label'] }}</dt>
+                                <dd class="mt-0.5 text-sm text-[#0F172A] whitespace-pre-line">
+                                    @if($field['type'] === 'repeater' && is_array($value))
+                                        @foreach($value as $rowIndex => $row)
+                                            <p>
+                                                @foreach($field['fields'] as $child)
+                                                    @if($child['type'] === 'file' && is_array($row[$child['key']] ?? null) && isset($row[$child['key']]['name']))
+                                                        <a class="link-action" href="{{ route('laporan.lampiran.dynamic.file', [$laporan, $entry, $field['key'] . '.' . $rowIndex . '.' . $child['key']]) }}">{{ $row[$child['key']]['name'] }}</a>
+                                                    @else
+                                                        {{ app(\App\Services\LampiranFieldService::class)->valueForDisplay($row[$child['key']] ?? null) }}
+                                                    @endif
+                                                    @if(! $loop->last) · @endif
+                                                @endforeach
+                                            </p>
+                                        @endforeach
+                                    @elseif($field['type'] === 'file' && is_array($value) && isset($value['name']))
+                                        <a class="link-action" href="{{ route('laporan.lampiran.dynamic.file', [$laporan, $entry, $field['key']]) }}">{{ $value['name'] }}</a>
+                                    @elseif(is_array($value) && isset($value['name']))
+                                        {{ $value['name'] }}
+                                    @else
+                                        {{ is_array($value) ? implode(', ', $value) : ($value ?: '-') }}
+                                    @endif
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
+        @endforeach
     </div>
 
     {{-- Tab 3: SPI Checklist Summary --}}

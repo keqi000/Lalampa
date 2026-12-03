@@ -16,7 +16,7 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        $totalArsip = Arsip::count();
+        $totalArsip = Arsip::whereNotNull('laporan_id')->count();
         $laporanSayaAktif = Laporan::where('pembuat_id', $user->id)
             ->whereIn('status', ['draft', 'revisi', 'menunggu_spi', 'menunggu_kasubag', 'menunggu_kepala'])
             ->count();
@@ -93,15 +93,18 @@ class DashboardController extends Controller
             ->get();
 
         $arsipTerbaru = Arsip::with(['kategori', 'user'])
+            ->whereNotNull('laporan_id')
             ->orderByDesc('created_at')
             ->limit(6)
             ->get();
 
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [5, 10, 50], true) ? $perPage : 10;
         $aktivitasTerkini = AuditLog::with('user')
             ->when($user->role !== 'admin', fn ($q) => $q->where('user_id', $user->id))
             ->orderByDesc('created_at')
-            ->limit(8)
-            ->get();
+            ->paginate($perPage, ['*'], 'activity_page')
+            ->withQueryString();
 
         return view('dashboard.index', compact(
             'user',

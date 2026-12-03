@@ -10,7 +10,7 @@
         <p class="mt-1 text-sm text-[#475569]">Pantau posisi setiap laporan di tahap Draft, SPI, Kasubag, Kepala BPMP, hingga pengesahan final.</p>
     </div>
 
-    <form method="GET" action="{{ route('admin.laporan.index') }}" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+    <form method="GET" action="{{ route('admin.laporan.index') }}" data-ajax-filter="admin-laporans" class="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
         <div class="flex-1">
             <label for="q" class="block text-xs font-medium text-[#475569] mb-1">Cari Laporan</label>
             <input id="q" name="q" type="search" value="{{ $q }}" placeholder="Kode atau judul laporan..." class="input-field">
@@ -24,9 +24,10 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ route('admin.laporan.index') }}" data-filter-reset="admin-laporans" class="btn btn-secondary">Reset Filter</a>
     </form>
 
+    <div data-ajax-list="admin-laporans" class="space-y-4">
     @if($laporans->isEmpty())
         <x-ui.empty-state
             title="Tidak ada data laporan"
@@ -72,7 +73,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $laporans->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$laporans" />
+    </div>
 </div>
 @endsection

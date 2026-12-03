@@ -21,6 +21,8 @@ class LampiranBiodata extends Model
         'email',
         'alamat_instansi',
         'peran_kegiatan',
+        'values',
+        'field_schema',
         'status_verifikasi',
         'catatan_verifikasi',
         'verified_by',
@@ -31,6 +33,8 @@ class LampiranBiodata extends Model
     protected function casts(): array
     {
         return [
+            'values' => 'array',
+            'field_schema' => 'array',
             'verified_at' => 'datetime',
         ];
     }
@@ -53,5 +57,20 @@ class LampiranBiodata extends Model
             'ditolak' => 'Ditolak',
             default => ucfirst($this->status_verifikasi),
         };
+    }
+
+    public function fieldValue(string $key): mixed
+    {
+        return $this->values[$key] ?? $this->getAttribute($key);
+    }
+
+    public function fieldValues(array $fields): array
+    {
+        $values = [];
+        foreach ($fields as $field) {
+            $values[$field['key']] = $this->fieldValue($field['key']);
+        }
+
+        return $values;
     }
 }

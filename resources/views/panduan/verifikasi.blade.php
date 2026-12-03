@@ -13,15 +13,18 @@
 
     <div class="flex items-center gap-2 border-b border-[#E2E8F0]">
         <a href="{{ route('panduan.verifikasi.index', ['tab' => 'menunggu']) }}"
+           data-ajax-filter-link="panduan-verifikasi" data-filter-tab-group="verifikasi-panduan" data-filter-tab-query="tab" data-filter-tab-default="menunggu" data-filter-tab-value="menunggu"
            class="px-4 py-2.5 text-sm font-medium border-b-2 {{ $tab === 'menunggu' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]' }}">
             Menunggu Verifikasi ({{ $menungguCount }})
         </a>
         <a href="{{ route('panduan.verifikasi.index', ['tab' => 'riwayat']) }}"
+           data-ajax-filter-link="panduan-verifikasi" data-filter-tab-group="verifikasi-panduan" data-filter-tab-query="tab" data-filter-tab-default="menunggu" data-filter-tab-value="riwayat"
            class="px-4 py-2.5 text-sm font-medium border-b-2 {{ $tab !== 'menunggu' ? 'border-[#1B4F72] text-[#1B4F72]' : 'border-transparent text-[#475569] hover:text-[#0F172A]' }}">
             Riwayat Verifikasi ({{ $riwayatCount }})
         </a>
     </div>
 
+    <div data-ajax-list="panduan-verifikasi" class="space-y-4">
     @if($panduans->isEmpty())
         <x-ui.empty-state
             :title="$tab === 'menunggu' ? 'Tidak ada panduan yang menunggu verifikasi' : 'Belum ada riwayat verifikasi panduan'"
@@ -65,7 +68,8 @@
                 </table>
             </div>
         </div>
-        <div>{{ $panduans->links() }}</div>
     @endif
+    <x-ui.pagination :paginator="$panduans" />
+    </div>
 </div>
 @endsection

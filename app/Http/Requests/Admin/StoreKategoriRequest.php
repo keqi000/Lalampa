@@ -20,7 +20,11 @@ class StoreKategoriRequest extends FormRequest
             'nama' => ['required', 'string', 'max:100'],
             'kode' => ['required', 'string', 'max:10', 'alpha_dash', Rule::unique('kategoris', 'kode')->ignore($kategoriId)],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
-            'parent_id' => ['nullable', 'exists:kategoris,id', $kategoriId ? Rule::notIn([$kategoriId]) : 'nullable'],
+            'parent_id' => [
+                'nullable',
+                Rule::exists('kategoris', 'id')->where('untuk_laporan', true),
+                $kategoriId ? Rule::notIn([$kategoriId]) : 'nullable',
+            ],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:999'],
         ];
     }
